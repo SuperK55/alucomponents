@@ -1,0 +1,199 @@
+{{ 'section-image-banner.css' | asset_url | stylesheet_tag }}
+
+<div
+  id="CustomBanner-{{ section.id }}"
+  class="banner banner--content-align-middle banner--{{ section.settings.image_height }} color-{{ section.settings.color_scheme }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+>
+  {% if section.settings.banner_image != blank %}
+    <div class="banner__media media {% if section.settings.image_behavior != 'none' %} animate--{{ section.settings.image_behavior }}{% endif %}">
+      {%- assign img = section.settings.banner_image -%}
+      {%- assign image_height = img.width | divided_by: img.aspect_ratio -%}
+
+      {% capture sizes_value %}
+        {% if section.settings.image_2 == blank %}
+          100vw
+        {% else %}
+          50vw
+        {% endif %}
+      {% endcapture %}
+      {% capture priority_value %}
+        {% if section.index == 1 %}
+          high
+        {% else %}
+          auto
+        {% endif %}
+      {% endcapture %}
+
+      {{ img
+        | image_url: width: img.width
+        | image_tag:
+          width: img.width,
+          height: image_height,
+          class: 'banner__media-image',
+          sizes: sizes_value,
+          fetchpriority: priority_value
+      }}
+    </div>
+  {% endif %}
+
+  <div class="banner__content content-container content-container--full-width-mobile gradient">
+    <a href="{{ section.settings.link_url }}" class="custom-banner__wrapper">
+      <div class="custom-banner__items">
+        {% for block in section.blocks %}
+          <div class="custom-banner__item">
+            {% if block.settings.icon_image != blank %}
+              {{ block.settings.icon_image | image_tag: width: 60, class: 'custom-banner__icon', alt: block.settings.title }}
+            {% endif %}
+            <h3 class="custom-banner__title">
+              {{ block.settings.title }}
+            </h3>
+            <p class="custom-banner__desc">
+              {{ block.settings.description }}
+            </p>
+          </div>
+        {% endfor %}
+      </div>
+    </a>
+  </div>
+</div>
+
+<style>
+  #CustomBanner-{{ section.id }} .custom-banner__wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2rem;
+    text-decoration: none;
+  }
+  .custom-banner__items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .custom-banner__item {
+    flex: 1 1 calc(33.333% - 2rem);
+    text-align: center;
+  }
+  .custom-banner__icon {
+    max-width: 60px;
+    margin-bottom: 10px;
+  }
+  @media screen and (max-width: 749px) {
+    #CustomBanner-{{ section.id }} .custom-banner__wrapper {
+      flex-direction: column;
+    }
+    .custom-banner__item {
+      flex: 1 1 100%;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Custom Banner",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "banner_image",
+      "label": "Image (left)"
+    },
+    {
+      "type": "select",
+      "id": "image_height",
+      "label": "Image height",
+      "default": "medium",
+      "options": [
+        { "value": "adapt", "label": "Adapt" },
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_behavior",
+      "label": "Image animation",
+      "default": "none",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "ambient", "label": "Ambient" },
+        { "value": "fixed", "label": "Fixed" },
+        { "value": "zoom-in", "label": "Zoom in" }
+      ]
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Banner link"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature block",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Icon image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Feature title"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Feature description"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "Custom banner",
+      "category": "Image",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "title": "Fast shipping",
+            "description": "We deliver within 48h",
+            "icon_image": ""
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "Eco materials",
+            "description": "All our fabrics are certified",
+            "icon_image": ""
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "title": "Made in Europe",
+            "description": "Crafted with care and precision",
+            "icon_image": ""
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

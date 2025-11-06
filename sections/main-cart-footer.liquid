@@ -1,0 +1,877 @@
+{{ 'component-cart.css' | asset_url | stylesheet_tag }}
+{{ 'component-totals.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+{{ 'component-discounts.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+  
+  /* NIF/CIF field styling */
+  #nif-cif-field {
+    width: 100%;
+    max-width: 400px;
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-size: 1.5rem !important;
+    background-color: #ffffff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  
+  #nif-cif-field::placeholder {
+    font-size: 1.5rem;
+  }
+  
+  /* Left align tax note text */
+  .tax-note {
+    text-align: left !important;
+  }
+  
+  /* Left align checkbox labels */
+  .terms-relentless label {
+    text-align: left !important;
+  }
+  
+  #nif-cif-field:focus {
+    outline: none;
+    border-color: #0066cc;
+    box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+  }
+  
+  #nif-cif-field.field__input--error {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+  }
+  
+  #nif-cif-field.field__input--error:focus {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+  }
+{%- endstyle -%}
+
+<div
+  class="gradient color-{{ section.settings.color_scheme }}{% if cart == empty %} is-empty{% endif %}"
+  id="main-cart-footer"
+  data-id="{{ section.id }}">
+  <div class="page-width">
+    <div class="cart__footer isolate section-{{ section.id }}-padding">
+      {%- if settings.show_cart_note -%}
+        <cart-note class="cart__note field">
+          <label for="Cart-note">{{ 'sections.cart.note' | t }}</label>
+          <textarea
+            class="text-area field__input"
+            name="note"
+            form="cart"
+            id="Cart-note"
+            placeholder="{{ 'sections.cart.note' | t }}">{{ cart.note }}</textarea>
+        </cart-note>
+      {%- endif -%}
+
+      <div class="cart__blocks">
+        {% for block in section.blocks %}
+          {%- case block.type -%}
+            {%- when '@app' -%}
+              {% render block %}
+            {%- when 'subtotal' -%}
+              <div class="js-contents" {{ block.shopify_attributes }}>
+                <div>
+                  {%- if cart.cart_level_discount_applications.size > 0 -%}
+                    <ul
+                      class="discounts list-unstyled"
+                      role="list"
+                      aria-label="{{ 'customer.order.discount' | t }}">
+                      {%- for discount in cart.cart_level_discount_applications -%}
+                        <li class="discounts__discount discounts__discount--position">
+                          {{- 'icon-discount.svg' | inline_asset_content -}}
+                          {{ discount.title | escape }}
+                          (-{{ discount.total_allocated_amount | money }})
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- endif -%}
+                </div>
+
+                <div class="totals">
+                  <h2 class="totals__total">{{ 'sections.cart.estimated_total' | t }}</h2>
+                  <p class="totals__total-value">{{ cart.total_price | money_with_currency }}</p>
+                </div>
+
+                <small class="tax-note caption-large rte">
+                  {%- if cart.duties_included and cart.taxes_included -%}
+                    {%- if shop.shipping_policy.body == blank -%}
+                      {{ 'sections.cart.duties_and_taxes_included_shipping_at_checkout_without_policy' | t }}
+                    {%- else -%}
+                      {{
+                        'sections.cart.duties_and_taxes_included_shipping_at_checkout_with_policy_html' | t: link: shop.shipping_policy.url
+                      }}
+                    {%- endif -%}
+                  {%- elsif cart.duties_included == false and cart.taxes_included -%}
+                    {%- if shop.shipping_policy.body == blank -%}
+                      {{ 'sections.cart.taxes_included_shipping_at_checkout_without_policy' | t }}
+                    {%- else -%}
+                      {{
+                        'sections.cart.taxes_included_shipping_at_checkout_with_policy_html' | t: link: shop.shipping_policy.url
+                      }}
+                    {%- endif -%}
+                  {%- elsif cart.duties_included and cart.taxes_included == false -%}
+                    {%- if shop.shipping_policy.body == blank -%}
+                      {{ 'sections.cart.duties_included_taxes_at_checkout_shipping_at_checkout_without_policy' | t }}
+                    {%- else -%}
+                      {{
+                        'sections.cart.duties_included_taxes_at_checkout_shipping_at_checkout_with_policy_html' | t: link: shop.shipping_policy.url
+                      }}
+                    {%- endif -%}
+                  {%- elsif cart.duties_included == false and cart.taxes_included == false -%}
+                    {%- if shop.shipping_policy.body == blank -%}
+                      {{ 'sections.cart.taxes_at_checkout_shipping_at_checkout_without_policy' | t }}
+                    {%- else -%}
+                      {{
+                        'sections.cart.taxes_at_checkout_shipping_at_checkout_with_policy_html' | t: link: shop.shipping_policy.url
+                      }}
+                    {%- endif -%}
+                  {%- endif -%}
+                </small>
+              </div>
+            {%- when 'buttons' -%}
+              <div class="cart__ctas" {{ block.shopify_attributes }}>
+                <button
+                  type="submit"
+                  id="checkout"
+                  class="cart__checkout-button button"
+                  name="checkout"
+                  {% if cart == empty %}
+                  disabled
+                  {% endif %}
+                  form="cart">
+                  {{ 'sections.cart.checkout' | t }}
+                </button>
+              </div>
+
+              {%- if additional_checkout_buttons -%}
+                <div class="cart__dynamic-checkout-buttons additional-checkout-buttons">
+                  {{ content_for_additional_checkout_buttons }}
+                </div>
+              {%- endif -%}
+          {%- endcase -%}
+        {% endfor %}
+        
+        {%- comment -%}
+          NIF/CIF field and invoice checkbox - OUTSIDE the loop to prevent duplication
+          Wrapped in a container that will be moved before buttons with JavaScript
+        {%- endcomment -%}
+        {%- liquid
+          assign cart_total = cart.total_price
+          assign cart_total_euros = cart_total | divided_by: 100.0
+          assign requires_nif = false
+          if cart_total_euros >= 400.0
+            assign requires_nif = true
+          endif
+        -%}
+        
+        <div id="cart-checkout-fields-wrapper" style="order: -1;">
+          {%- if cart_total_euros < 400.0 -%}
+            <div class="cart__invoice-request" style="margin-bottom: 1rem;">
+              <label style="display: flex; align-items: center; cursor: pointer;">
+                <input
+                  type="checkbox"
+                  id="invoice-request-checkbox"
+                  name="attributes[Solicitar Factura]"
+                  value="Sí"
+                  form="cart"
+                  class="rterms-checkbox"
+                  style="margin-top: 0; margin-right: 8px;">
+                <span>Deseo recibir factura</span>
+              </label>
+            </div>
+          {%- endif -%}
+          
+          <div class="cart__nif-field" style="margin-bottom: 1rem;">
+            <label for="nif-cif-field" style="display: block; margin-bottom: 0.5rem;">
+              NIF/CIF {%- if requires_nif -%}<span style="color: red;">*</span>{%- endif -%}
+            </label>
+            <input
+              type="text"
+              id="nif-cif-field"
+              name="attributes[NIF/CIF]"
+              form="cart"
+              placeholder="NIF/CIF"
+              class="field__input"
+              {%- if requires_nif -%}required{%- endif -%}
+              data-required-if-invoice="true">
+            <span class="field__error-message" id="nif-error" style="display: none; color: red; font-size: 0.875rem; margin-top: 0.25rem;">Este campo es obligatorio</span>
+          </div>
+          
+          <div class="terms-relentless" style="display: flex; align-items: center; margin-bottom: 20px;">
+            <input
+              type="checkbox"
+              id="lopd-checkbox"
+              name="attributes[Acepta Privacidad]"
+              value="Sí, acepto"
+              required
+              form="cart"
+              class="rterms-checkbox"
+              style="margin-top: 0; flex-shrink: 0; margin-right: 8px;">
+
+            <label for="lopd-checkbox" style="margin-left: 0;">
+              He leído y acepto la
+              <a
+                href="/policies/privacy-policy"
+                target="_blank"
+                style="text-decoration: underline;">Política de Privacidad y el Aviso Legal</a>.
+            </label>
+          </div>
+          <div class="terms-relentless" style="display: flex; align-items: center; margin-bottom: 20px;">
+            <input
+              type="checkbox"
+              id="terms-checkbox"
+              name="attributes[Acepta Terminos]"
+              value="Sí, acepto"
+              required
+              form="cart"
+              class="rterms-checkbox"
+              style="margin-top: 0; flex-shrink: 0; margin-right: 8px;">
+
+            <label for="terms-checkbox" style="margin-left: 0;">
+              He leído y acepto las 
+              <a
+                href="/policies/terms-of-service"
+                target="_blank"
+                style="text-decoration: underline;">Condiciones de Compra</a>.
+            </label>
+          </div>
+
+          {%- comment -%}
+            Phone number requirement notice
+          {%- endcomment -%}
+          <div class="cart__phone-notice" style="margin-bottom: 1.5rem; padding: 1rem; background-color: #f5f5f5; border-radius: 4px;">
+            <p style="margin: 0; font-size: 1.125rem; color: #333; line-height: 1.5;">
+              Por favor, asegúrate de proporcionar tu número de teléfono en el proceso de pago. Es necesario para procesar tu pedido y recibir notificaciones de envío.
+            </p>
+          </div>
+        </div>
+
+        <div id="cart-errors"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // Fix layout order: Move checkout fields before buttons
+    function fixLayoutOrder() {
+      const cartBlocks = document.querySelector('.cart__blocks');
+      const fieldsWrapper = document.getElementById('cart-checkout-fields-wrapper');
+      
+      if (!cartBlocks || !fieldsWrapper) return;
+      
+      // Find the buttons container - could be .cart__ctas or the block containing it
+      let buttonsContainer = cartBlocks.querySelector('.cart__ctas');
+      
+      // If not found, look for the block that contains buttons
+      if (!buttonsContainer) {
+        // Find all direct children of cart__blocks
+        const blockChildren = Array.from(cartBlocks.children);
+        for (let i = 0; i < blockChildren.length; i++) {
+          const block = blockChildren[i];
+          if (block.querySelector && block.querySelector('.cart__ctas')) {
+            buttonsContainer = block;
+            break;
+          }
+        }
+      }
+      
+      // If buttons container found and fields wrapper is after it, move fields before buttons
+      if (buttonsContainer && fieldsWrapper && buttonsContainer.parentNode === fieldsWrapper.parentNode) {
+        // Check if fields wrapper is after buttons container
+        const siblings = Array.from(cartBlocks.children);
+        const buttonsIndex = siblings.indexOf(buttonsContainer);
+        const fieldsIndex = siblings.indexOf(fieldsWrapper);
+        
+        if (fieldsIndex > buttonsIndex) {
+          // Fields are after buttons, move them before
+          cartBlocks.insertBefore(fieldsWrapper, buttonsContainer);
+        }
+      }
+    }
+    
+    // Run immediately if DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(fixLayoutOrder, 50);
+        setTimeout(fixLayoutOrder, 200);
+        setTimeout(fixLayoutOrder, 500);
+      });
+    } else {
+      setTimeout(fixLayoutOrder, 50);
+      setTimeout(fixLayoutOrder, 200);
+      setTimeout(fixLayoutOrder, 500);
+    }
+    
+    // Also watch for dynamically added buttons
+    const layoutObserver = new MutationObserver(function(mutations) {
+      let shouldFix = false;
+      mutations.forEach(function(mutation) {
+        if (mutation.addedNodes.length > 0) {
+          Array.from(mutation.addedNodes).forEach(function(node) {
+            if (node.nodeType === 1) {
+              if (node.classList && (
+                node.classList.contains('cart__ctas') ||
+                node.classList.contains('cart__dynamic-checkout-buttons') ||
+                node.classList.contains('additional-checkout-buttons') ||
+                node.querySelector && (
+                  node.querySelector('.cart__ctas') ||
+                  node.querySelector('.cart__dynamic-checkout-buttons')
+                )
+              )) {
+                shouldFix = true;
+              }
+            }
+          });
+        }
+      });
+      if (shouldFix) {
+        setTimeout(fixLayoutOrder, 100);
+      }
+    });
+    
+    const cartBlocks = document.querySelector('.cart__blocks');
+    if (cartBlocks) {
+      layoutObserver.observe(cartBlocks, {
+        childList: true,
+        subtree: true
+      });
+    }
+    
+    let invoiceCheckbox = null;
+    let invoiceRequestDiv = null;
+    let nifField = null;
+    let nifError = null;
+    let checkoutButton = null;
+    let cartForm = null;
+    let totalValueElement = null;
+    
+    function getElements() {
+      invoiceCheckbox = document.getElementById('invoice-request-checkbox');
+      invoiceRequestDiv = document.querySelector('.cart__invoice-request');
+      nifField = document.getElementById('nif-cif-field');
+      nifError = document.getElementById('nif-error');
+      checkoutButton = document.getElementById('checkout');
+      cartForm = document.querySelector('form[action*="cart"]');
+      // Try multiple selectors in case Shopify updates the DOM structure
+      totalValueElement = document.querySelector('.totals__total-value') || 
+                         document.querySelector('[class*="total-value"]') ||
+                         document.querySelector('.totals p');
+      
+      // Also check inside js-contents which Shopify updates
+      const jsContents = document.querySelector('.js-contents');
+      if (!totalValueElement && jsContents) {
+        totalValueElement = jsContents.querySelector('.totals__total-value') || 
+                           jsContents.querySelector('[class*="total-value"]') ||
+                           jsContents.querySelector('.totals p');
+      }
+    }
+    
+    function getCartTotal() {
+      // Try to get total from the DOM element that Shopify updates
+      if (totalValueElement) {
+        const totalText = totalValueElement.textContent || totalValueElement.innerText;
+        // Extract number from text like "705,21 €" or "705.21 €" or "70521"
+        // Remove all non-digit characters except comma/dot
+        const cleaned = totalText.replace(/[^\d,.]/g, '');
+        
+        // Handle Spanish format (comma as decimal separator)
+        if (cleaned.includes(',')) {
+          // Format: "705,21" - replace comma with dot
+          const numberStr = cleaned.replace(',', '.');
+          const total = parseFloat(numberStr);
+          if (!isNaN(total)) {
+            return total;
+          }
+        } else if (cleaned.includes('.')) {
+          // Format: "705.21" or "70521.00"
+          const parts = cleaned.split('.');
+          if (parts.length === 2 && parts[1].length <= 2) {
+            // Has decimal part, it's in euros
+            return parseFloat(cleaned);
+          } else {
+            // Might be in cents (70521)
+            const total = parseFloat(cleaned);
+            if (total > 1000) {
+              return total / 100;
+            }
+            return total;
+          }
+        } else {
+          // No decimal separator - check if it's in cents
+          const total = parseFloat(cleaned);
+          if (!isNaN(total)) {
+            // If number is large (e.g., 70521), it might be in cents
+            if (total > 1000) {
+              return total / 100;
+            }
+            return total;
+          }
+        }
+      }
+      // Fallback to initial cart total
+      return parseFloat({{ cart.total_price | json }}) / 100;
+    }
+    
+    function updateInvoiceCheckboxVisibility() {
+      const cartTotal = getCartTotal();
+      if (invoiceRequestDiv) {
+        if (cartTotal >= 400) {
+          invoiceRequestDiv.style.display = 'none';
+        } else {
+          invoiceRequestDiv.style.display = 'block';
+        }
+      }
+    }
+    
+    function checkNIFRequirement() {
+      // Re-get elements in case DOM was updated
+      getElements();
+      
+      const cartTotal = getCartTotal();
+      const invoiceChecked = invoiceCheckbox ? invoiceCheckbox.checked : false;
+      const requiresNIF = cartTotal >= 400 || invoiceChecked;
+      
+      if (nifField) {
+        const label = nifField.labels ? nifField.labels[0] : null;
+        
+        if (requiresNIF) {
+          nifField.setAttribute('required', 'required');
+          nifField.classList.add('required-field');
+          // Show asterisk in label if not present
+          if (label) {
+            // Remove any existing asterisks first to avoid duplicates
+            const existingStars = label.querySelectorAll('.required-star, span[style*="color: red"]');
+            existingStars.forEach(function(star) {
+              if (star.textContent.trim() === '*') {
+                star.remove();
+              }
+            });
+            // Add asterisk if not present
+            if (!label.querySelector('.required-star')) {
+              const star = document.createElement('span');
+              star.className = 'required-star';
+              star.style.color = 'red';
+              star.textContent = ' *';
+              label.appendChild(star);
+            }
+          }
+        } else {
+          // Remove required attribute
+          nifField.removeAttribute('required');
+          nifField.classList.remove('required-field');
+          
+          // Remove asterisk from label (handles both server-rendered and JS-added asterisks)
+          if (label) {
+            // Remove all asterisks: both server-rendered (span with inline style) and JS-added
+            const allStars = label.querySelectorAll('span');
+            allStars.forEach(function(star) {
+              const starText = star.textContent.trim();
+              // Check if it's an asterisk (either just '*' or contains '*')
+              if (starText === '*' || starText === '* ' || starText === ' *') {
+                // Also check if it has red color style (server-rendered) or has the class
+                if (star.style.color === 'red' || 
+                    star.style.color === 'rgb(255, 0, 0)' ||
+                    star.classList.contains('required-star') ||
+                    star.getAttribute('style') && star.getAttribute('style').includes('color: red')) {
+                  star.remove();
+                }
+              }
+            });
+          }
+          
+          // Hide ALL error messages (handle duplicates)
+          // First, find all error spans in the NIF field container
+          const nifFieldContainer = document.querySelector('.cart__nif-field');
+          if (nifFieldContainer) {
+            const errorSpans = nifFieldContainer.querySelectorAll('.field__error-message, #nif-error, span[class*="error"]');
+            errorSpans.forEach(function(errorSpan) {
+              if (errorSpan.textContent.includes('Este campo es obligatorio') || 
+                  errorSpan.id === 'nif-error') {
+                errorSpan.style.display = 'none';
+              }
+            });
+          }
+          
+          // Also try to find by ID (in case it's outside the container)
+          const errorById = document.getElementById('nif-error');
+          if (errorById) {
+            errorById.style.display = 'none';
+          }
+          
+          // Clear error styling
+          if (nifField) {
+            nifField.classList.remove('field__input--error');
+            // Don't clear the field value - user might want to keep it
+          }
+        }
+      }
+      
+      // Update invoice checkbox visibility
+      updateInvoiceCheckboxVisibility();
+    }
+    
+    function validateBeforeCheckout(e) {
+      getElements(); // Re-get elements
+      const cartTotal = getCartTotal();
+      const invoiceChecked = invoiceCheckbox ? invoiceCheckbox.checked : false;
+      const requiresNIF = cartTotal >= 400 || invoiceChecked;
+      
+      if (requiresNIF && nifField && (!nifField.value || nifField.value.trim() === '')) {
+        if (e) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          e.stopPropagation();
+        }
+        if (nifError) {
+          nifError.style.display = 'block';
+        }
+        if (nifField) {
+          nifField.classList.add('field__input--error');
+          nifField.focus();
+          nifField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return false;
+      }
+      
+      if (nifError) nifError.style.display = 'none';
+      if (nifField) nifField.classList.remove('field__input--error');
+      return true;
+    }
+    
+    // Initialize
+    getElements();
+    checkNIFRequirement();
+    
+    // Listen for invoice checkbox changes (using event delegation since DOM may update)
+    document.addEventListener('change', function(e) {
+      if (e.target && e.target.id === 'invoice-request-checkbox') {
+        checkNIFRequirement();
+        getElements();
+        if (nifError) nifError.style.display = 'none';
+        if (nifField) nifField.classList.remove('field__input--error');
+      }
+    });
+    
+    // Listen for NIF field changes
+    document.addEventListener('input', function(e) {
+      if (e.target && e.target.id === 'nif-cif-field') {
+        if (e.target.value.trim() !== '') {
+          getElements();
+          if (nifError) nifError.style.display = 'none';
+          e.target.classList.remove('field__input--error');
+        }
+      }
+    });
+    
+    // Wait for Shopify's pubsub system to be available
+    function waitForPubSub(callback) {
+      if (typeof subscribe !== 'undefined' && typeof PUB_SUB_EVENTS !== 'undefined') {
+        callback();
+      } else {
+        setTimeout(function() {
+          waitForPubSub(callback);
+        }, 100);
+      }
+    }
+    
+    // Subscribe to Shopify's cart update event
+    waitForPubSub(function() {
+      subscribe(PUB_SUB_EVENTS.cartUpdate, function(event) {
+        // Wait a bit for DOM to update (Shopify replaces innerHTML)
+        setTimeout(function() {
+          getElements();
+          checkNIFRequirement();
+          fixLayoutOrder(); // Fix layout order after cart update
+        }, 300);
+      });
+    });
+    
+    // Watch for cart total changes via MutationObserver
+    function setupTotalObserver() {
+      setTimeout(function() {
+        getElements();
+        
+        // Observe the js-contents container which Shopify updates
+        const jsContents = document.querySelector('.js-contents');
+        if (jsContents) {
+          let lastTotal = getCartTotal();
+          
+          const observer = new MutationObserver(function(mutations) {
+            // Check if the total element was added/changed
+            const hasTotalChange = mutations.some(function(mutation) {
+              if (mutation.type === 'childList') {
+                // Check if a totals element was added
+                return Array.from(mutation.addedNodes).some(function(node) {
+                  return node.nodeType === 1 && (
+                    node.classList.contains('totals') ||
+                    node.classList.contains('totals__total-value') ||
+                    node.querySelector && node.querySelector('.totals__total-value')
+                  );
+                });
+              }
+              return mutation.type === 'characterData' || mutation.type === 'childList';
+            });
+            
+            if (hasTotalChange) {
+              setTimeout(function() {
+                getElements(); // Re-get elements after DOM update
+                const currentTotal = getCartTotal();
+                if (Math.abs(currentTotal - lastTotal) > 0.01) {
+                  lastTotal = currentTotal;
+                  checkNIFRequirement();
+                  fixLayoutOrder(); // Fix layout order after total change
+                }
+              }, 200);
+            }
+          });
+          
+          observer.observe(jsContents, {
+            childList: true,
+            subtree: true,
+            characterData: true
+          });
+          
+          // Also observe the totals element directly if it exists
+          if (totalValueElement) {
+            observer.observe(totalValueElement, {
+              childList: true,
+              subtree: true,
+              characterData: true
+            });
+          }
+        } else {
+          // Retry if element not found yet
+          setupTotalObserver();
+        }
+      }, 500);
+    }
+    
+    setupTotalObserver();
+    
+    // Fallback: Check periodically for total changes (in case events are missed)
+    setInterval(function() {
+      getElements();
+      const currentTotal = getCartTotal();
+      const invoiceChecked = invoiceCheckbox ? invoiceCheckbox.checked : false;
+      const requiresNIF = currentTotal >= 400 || invoiceChecked;
+      
+      if (nifField) {
+        const isRequired = nifField.hasAttribute('required');
+        if (requiresNIF !== isRequired) {
+          checkNIFRequirement();
+        }
+      }
+      
+      // Also check layout order periodically
+      fixLayoutOrder();
+    }, 1000);
+    
+    // Function to setup checkout interception
+    function setupCheckoutInterception() {
+      getElements(); // Re-get elements
+      
+      // Find the cart form
+      const cartForm = document.getElementById('cart');
+      
+      // Intercept cart form submission in capture phase (BEFORE Shopify handles it)
+      if (cartForm) {
+        const cartFormSubmitHandler = function(e) {
+          if (!validateBeforeCheckout(e)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            e.stopPropagation();
+            return false;
+          }
+        };
+        
+        // Remove existing listener if any, then add new one
+        cartForm.removeEventListener('submit', cartFormSubmitHandler, true);
+        cartForm.addEventListener('submit', cartFormSubmitHandler, true);
+      }
+      
+      // Intercept checkout button click in capture phase
+      function attachCheckoutButtonListeners() {
+        const checkoutButton = document.getElementById('checkout');
+        if (checkoutButton && !checkoutButton.dataset.nifValidationAttached) {
+          checkoutButton.dataset.nifValidationAttached = 'true';
+          
+          const checkoutButtonHandler = function(e) {
+            if (!validateBeforeCheckout(e)) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              e.stopPropagation();
+              
+              // Scroll to NIF field if it exists
+              if (nifField) {
+                nifField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+              
+              return false;
+            }
+          };
+          
+          checkoutButton.addEventListener('click', checkoutButtonHandler, true); // Capture phase
+        }
+        
+        // Also look for buttons with form="cart" attribute
+        const checkoutButtons = document.querySelectorAll('button[form="cart"][name="checkout"], button[name="checkout"][form="cart"]');
+        checkoutButtons.forEach(function(button) {
+          if (!button.dataset.nifValidationAttached) {
+            button.dataset.nifValidationAttached = 'true';
+            
+            const buttonHandler = function(e) {
+              if (!validateBeforeCheckout(e)) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                e.stopPropagation();
+                
+                if (nifField) {
+                  nifField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                
+                return false;
+              }
+            };
+            
+            button.addEventListener('click', buttonHandler, true);
+          }
+        });
+      }
+      
+      attachCheckoutButtonListeners();
+      
+      // Retry if button not found (for dynamically loaded content)
+      if (!document.getElementById('checkout')) {
+        setTimeout(attachCheckoutButtonListeners, 100);
+        setTimeout(attachCheckoutButtonListeners, 500);
+      }
+    }
+    
+    // Setup interception when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', setupCheckoutInterception);
+    } else {
+      setupCheckoutInterception();
+    }
+    
+    // Also setup after a short delay to catch dynamically loaded content
+    setTimeout(setupCheckoutInterception, 100);
+    
+    // Fallback: Also listen for form submit events globally (capture phase)
+    document.addEventListener('submit', function(e) {
+      const target = e.target;
+      // Check if it's the cart form
+      if (target && (target.id === 'cart' || target.getAttribute('action') && target.getAttribute('action').includes('cart') || target.querySelector('[form="cart"]'))) {
+        if (!validateBeforeCheckout(e)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          e.stopPropagation();
+          return false;
+        }
+      }
+    }, true); // Capture phase
+    
+    // Fallback: Also listen for checkout button clicks globally (capture phase)
+    document.addEventListener('click', function(e) {
+      const target = e.target;
+      // Check if it's the checkout button
+      if (target && (target.id === 'checkout' || target.closest('#checkout') || (target.tagName === 'BUTTON' && (target.getAttribute('name') === 'checkout' || target.getAttribute('form') === 'cart')))) {
+        if (!validateBeforeCheckout(e)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          e.stopPropagation();
+          
+          if (nifField) {
+            nifField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          
+          return false;
+        }
+      }
+    }, true); // Capture phase
+    
+    // Listen for cart form being added dynamically
+    const cartObserver = new MutationObserver(function(mutations) {
+      const hasNewCartForm = Array.from(mutations).some(function(mutation) {
+        return Array.from(mutation.addedNodes).some(function(node) {
+          return node.nodeType === 1 && (node.id === 'cart' || node.querySelector && node.querySelector('#cart'));
+        });
+      });
+      if (hasNewCartForm) {
+        setTimeout(setupCheckoutInterception, 50);
+      }
+    });
+    
+    if (document.body) {
+      cartObserver.observe(document.body, {
+        childList: true,
+        subtree: true
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+  {
+    "name": "t:sections.main-cart-footer.name",
+    "class": "cart__footer-wrapper",
+    "settings": [
+      {
+        "type": "color_scheme",
+        "id": "color_scheme",
+        "label": "t:sections.all.colors.label",
+        "default": "scheme-1"
+      }, {
+        "type": "header",
+        "content": "t:sections.all.padding.section_padding_heading"
+      }, {
+        "type": "range",
+        "id": "padding_top",
+        "min": 0,
+        "max": 100,
+        "step": 4,
+        "unit": "px",
+        "label": "t:sections.all.padding.padding_top",
+        "default": 40
+      }, {
+        "type": "range",
+        "id": "padding_bottom",
+        "min": 0,
+        "max": 100,
+        "step": 4,
+        "unit": "px",
+        "label": "t:sections.all.padding.padding_bottom",
+        "default": 40
+      }
+    ],
+    "blocks": [
+      {
+        "type": "subtotal",
+        "name": "t:sections.main-cart-footer.blocks.subtotal.name",
+        "limit": 1
+      }, {
+        "type": "buttons",
+        "name": "t:sections.main-cart-footer.blocks.buttons.name",
+        "limit": 1
+      }, {
+        "type": "@app"
+      }
+    ]
+  }
+{% endschema %}

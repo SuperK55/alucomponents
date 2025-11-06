@@ -1,0 +1,287 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "image_banner_6Gj3dn": {
+      "type": "image-banner",
+      "blocks": {
+        "group_TTg6Ft": {
+          "type": "group",
+          "settings": {
+            "title": "Recambios originales TECHNAL",
+            "text": "En Alucomponents.com encontrarás piezas de recambio originales de la marca TECHNAL: cerraduras, bisagras, manetas, cierres y accesorios para ventanas de aluminio como Soleal, Lumeal, Topaze o Saphir."
+          }
+        },
+        "group_6jQacD": {
+          "type": "group",
+          "settings": {
+            "title": "+30 años de experiencia",
+            "text": "Asesoramiento especializado y envío a toda Europa. Tanto instaladores como particulares pueden acceder a un catálogo actualizado de herrajes y componentes con total garantía de calidad."
+          }
+        }
+      },
+      "block_order": [
+        "group_TTg6Ft",
+        "group_6jQacD"
+      ],
+      "disabled": true,
+      "name": "Banner con texto lateral",
+      "settings": {
+        "image": "shopify://shop_images/banner_alucomponents_01_desktop.png",
+        "color_scheme": "scheme-1",
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
+    "search_bar_RrWhjK": {
+      "type": "search-bar",
+      "name": "Default search bar",
+      "settings": {}
+    },
+    "rich_text_HiCf4j": {
+      "type": "rich-text",
+      "blocks": {
+        "heading_jJcUbp": {
+          "type": "heading",
+          "settings": {
+            "heading": "Tu tienda  especializada en TECHNAL®",
+            "heading_size": "h1"
+          }
+        },
+        "text_tDb4qq": {
+          "type": "text",
+          "settings": {
+            "text": "<h4>Si no encuentras el recambio que estás buscando contacta con nuestro soporte técnico</h4>"
+          }
+        },
+        "button_qCnxhe": {
+          "type": "button",
+          "settings": {
+            "button_label": "Soporte Técnico",
+            "button_link": "https://puigmetal.es/solicitar-presupuesto-recambio-technal/",
+            "button_style_secondary": true,
+            "button_label_2": "",
+            "button_link_2": "",
+            "button_style_secondary_2": false
+          }
+        }
+      },
+      "block_order": [
+        "heading_jJcUbp",
+        "text_tDb4qq",
+        "button_qCnxhe"
+      ],
+      "name": "t:sections.rich-text.presets.name",
+      "settings": {
+        "desktop_content_position": "center",
+        "content_alignment": "center",
+        "color_scheme": "",
+        "full_width": true,
+        "padding_top": 32,
+        "padding_bottom": 32
+      }
+    },
+    "rich_text_qTcWFj": {
+      "type": "rich-text",
+      "blocks": {
+        "heading_Q4ckY8": {
+          "type": "heading",
+          "settings": {
+            "heading": "Tu tienda  especializada en TECHNAL®",
+            "heading_size": "h1"
+          }
+        }
+      },
+      "block_order": [
+        "heading_Q4ckY8"
+      ],
+      "disabled": true,
+      "name": "t:sections.rich-text.presets.name",
+      "settings": {
+        "desktop_content_position": "center",
+        "content_alignment": "center",
+        "color_scheme": "",
+        "full_width": true,
+        "padding_top": 40,
+        "padding_bottom": 52
+      }
+    },
+    "featured-collection": {
+      "type": "featured-collection",
+      "name": "Colección destacada",
+      "settings": {
+        "collection": "estos-son-algunos-de-nuestros-productos-mas-solicitados-por-nuestros-clientes",
+        "products_to_show": 4,
+        "title": "Estos son algunos de nuestros productos más solicitados por vosotros",
+        "heading_size": "h2",
+        "description": "",
+        "show_description": false,
+        "description_style": "body",
+        "columns_desktop": 4,
+        "enable_desktop_slider": false,
+        "full_width": false,
+        "show_view_all": false,
+        "view_all_style": "solid",
+        "color_scheme": "scheme-1",
+        "image_ratio": "square",
+        "image_shape": "default",
+        "show_secondary_image": false,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "none",
+        "columns_mobile": "2",
+        "swipe_on_mobile": false,
+        "padding_top": 32,
+        "padding_bottom": 68
+      }
+    },
+    "collection_list_kMcnx7": {
+      "type": "collection-list",
+      "blocks": {
+        "featured_collection_nwFJHi": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "rodamientos"
+          }
+        },
+        "featured_collection_d7qJ7p": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "cerraduras"
+          }
+        },
+        "featured_collection_j7tBDW": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "cierres-corredera"
+          }
+        },
+        "featured_collection_wrAqRp": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "bisagras"
+          }
+        },
+        "featured_collection_M9jYYC": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "cierres-corredera-1"
+          }
+        },
+        "featured_collection_pKrkRf": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "herrajes-puertas"
+          }
+        },
+        "featured_collection_rULNUp": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "tiradores"
+          }
+        },
+        "featured_collection_ix4rfg": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "herrajes-ventanas-practicable"
+          }
+        },
+        "featured_collection_DLReqW": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "herrajes-corredera"
+          }
+        },
+        "featured_collection_DG8gYb": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "manetas"
+          }
+        }
+      },
+      "block_order": [
+        "featured_collection_nwFJHi",
+        "featured_collection_d7qJ7p",
+        "featured_collection_j7tBDW",
+        "featured_collection_wrAqRp",
+        "featured_collection_M9jYYC",
+        "featured_collection_pKrkRf",
+        "featured_collection_rULNUp",
+        "featured_collection_ix4rfg",
+        "featured_collection_DLReqW",
+        "featured_collection_DG8gYb"
+      ],
+      "name": "t:sections.collection-list.presets.name",
+      "settings": {
+        "title": "Encuentra tu recambio clasificado por categorías",
+        "heading_size": "h2",
+        "image_ratio": "square",
+        "columns_desktop": 4,
+        "color_scheme": "",
+        "show_view_all": false,
+        "columns_mobile": "2",
+        "swipe_on_mobile": false,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "collection_list_HRRJzi": {
+      "type": "collection-list",
+      "blocks": {
+        "featured_collection_iYHWyR": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "alumafel"
+          }
+        },
+        "featured_collection_akemQk": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": ""
+          }
+        },
+        "featured_collection_9FWtzb": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": ""
+          }
+        }
+      },
+      "block_order": [
+        "featured_collection_iYHWyR",
+        "featured_collection_akemQk",
+        "featured_collection_9FWtzb"
+      ],
+      "disabled": true,
+      "name": "t:sections.collection-list.presets.name",
+      "settings": {
+        "title": "Tal vez necesites alguna pieza de estas otras marcas",
+        "heading_size": "h1",
+        "image_ratio": "square",
+        "columns_desktop": 3,
+        "color_scheme": "",
+        "show_view_all": false,
+        "columns_mobile": "1",
+        "swipe_on_mobile": false,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    }
+  },
+  "order": [
+    "image_banner_6Gj3dn",
+    "search_bar_RrWhjK",
+    "rich_text_HiCf4j",
+    "rich_text_qTcWFj",
+    "featured-collection",
+    "collection_list_kMcnx7",
+    "collection_list_HRRJzi"
+  ]
+}

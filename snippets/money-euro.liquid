@@ -1,0 +1,20 @@
+{% comment %}
+  Formats money and replaces EUR with € symbol
+  
+  Usage:
+  {% render 'money-euro', amount: price %}
+  or
+  {% render 'money-euro', amount: price, with_currency: true %}
+{% endcomment %}
+{%- liquid
+  if with_currency
+    assign formatted = amount | money_with_currency
+  else
+    assign formatted = amount | money
+  endif
+  
+  assign formatted = formatted | replace: 'EUR', '€'
+  assign formatted = formatted | replace: 'EUR', '€'
+-%}
+{{ formatted }}
+
